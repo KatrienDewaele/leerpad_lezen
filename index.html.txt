@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { BookOpen, CheckCircle, XCircle, Info, RefreshCw, Languages } from 'lucide-react';
+
+// --- Composant pour les mots avec traduction (Scaffolding) ---
+const ScaffoldWord = ({ word, translation }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <span className="relative inline-block">
+      <span
+        onClick={() => setIsOpen(!isOpen)}
+        className={`cursor-pointer border-b-2 border-dashed border-blue-400 text-blue-900 font-medium transition-colors duration-200 hover:bg-blue-100 ${
+          isOpen ? 'bg-blue-200' : ''
+        }`}
+      >
+        {word}
+      </span>
+      {isOpen && (
+        <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-slate-800 text-white text-sm rounded shadow-lg whitespace-nowrap z-10 animate-fade-in">
+          {translation}
+          <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-8 border-transparent border-t-slate-800"></div>
+        </span>
+      )}
+    </span>
+  );
+};
+
+// --- Composant pour les questions intermédiaires (Quiz) ---
+const Checkpoint = ({ id, question, options, correctAnswer, explanation }) => {
+  const [selected, setSelected] = useState(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleSubmit = (index) => {
+    if (isSubmitted) return;
+    setSelected(index);
+    setIsSubmitted(true);
+  };
+
+  const isCorrect = selected === correctAnswer;
+
+  return (
+    <div className="my-8 bg-white p-6 rounded-xl shadow-md border-l-4 border-indigo-500">
+      <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center">
+        <BookOpen className="w-5 h-5 mr-2 text-indigo-500" />
+        Question de compréhension
+      </h3>
+      <p className="mb-4 text-slate-700">{question}</p>
+      
+      <div className="space-y-2">
+        {options.map((option, index) => (
+          <button
+            key={index}
+            onClick={() => handleSubmit(index)}
+            disabled={isSubmitted}
+            className={`w-full text-left p-3 rounded-lg border transition-all duration-200 flex justify-between items-center ${
+              isSubmitted
+                ? index === correctAnswer
+                  ? 'bg-green-100 border-green-500 text-green-900'
+                  : index === selected
+                  ? 'bg-red-100 border-red-500 text-red-900'
+                  : 'bg-gray-50 border-gray-200 text-gray-400'
+                : 'hover:bg-indigo-50 border-gray-200 text-slate-700 hover:border-indigo-300'
+            }`}
+          >
+            <span>{option}</span>
+            {isSubmitted && index === correctAnswer && <CheckCircle className="w-5 h-5 text-green-600" />}
+            {isSubmitted && index === selected && index !== correctAnswer && <XCircle className="w-5 h-5 text-red-600" />}
+          </button>
+        ))}
+      </div>
+
+      {isSubmitted && (
+        <div className={`mt-4 p-4 rounded-lg text-sm ${isCorrect ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+          <p className="font-semibold">{isCorrect ? "Bravo !" : "Pas tout à fait."}</p>
+          <p>{explanation}</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// --- Application Principale ---
+const App = () => {
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 leading-relaxed">
+      {/* Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div className="max-w-3xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <Languages className="w-6 h-6 text-blue-600" />
+            <h1 className="text-xl font-bold text-slate-900">Lecture Interactive</h1>
+          </div>
+          <div className="text-sm text-slate-500 flex items-center">
+            <Info className="w-4 h-4 mr-1" />
+            Clique sur les mots en bleu pour l'aide
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 py-8">
+        
+        {/* Titre Article */}
+        <div className="mb-8 text-center">
+          <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full uppercase tracking-wide font-semibold mb-2">Éducation</span>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4">
+            30 ans d’immersion linguistique : un engouement principalement francophone
+          </h2>
+        </div>
+
+        {/* Section 1 */}
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm mb-6">
+          <p className="mb-4 text-lg">
+            Les écoles en <ScaffoldWord word="immersion" translation="immersie (onderdompeling)" /> connaissent un véritable <ScaffoldWord word="engouement" translation="grote belangstelling / rage" /> en Wallonie et à Bruxelles. Pourtant des problèmes <ScaffoldWord word="subsistent" translation="blijven bestaan" /> au niveau de l'organisation scolaire. Il n’est pas évident de <ScaffoldWord word="dénicher" translation="opsporen / vinden" /> des <ScaffoldWord word="locuteurs natifs" translation="moedertaalsprekers" /> prêts à enseigner en Wallonie et à Bruxelles. Mais des solutions sont à l’étude. En Flandre, par contre, cette pédagogie <ScaffoldWord word="demeure" translation="blijft" /> encore très <ScaffoldWord word="marginale" translation="marginaal / beperkt" />.
+          </p>
+          
+          <p className="mb-4 text-lg">
+            Si l’enseignement du néerlandais comme seconde langue est <ScaffoldWord word="obligatoire" translation="verplicht" /> dans la Région de Bruxelles-Capitale, en Wallonie, cela reste une option. Dans l’enseignement secondaire, on <ScaffoldWord word="constate" translation="stelt vast" /> que le néerlandais est de moins en moins souvent choisi comme première langue étrangère. En Flandre, par contre, le français est <ScaffoldWord word="imposé" translation="opgelegd / verplicht" /> dès le primaire. Les petits francophones sont-ils <ScaffoldWord word="dès lors" translation="bijgevolg / daardoor" />, moins bilingues que les petits Flamands ? Rien n’est moins sûr car il faut ajouter un élément à ce <ScaffoldWord word="constat" translation="vaststelling" /> : le succès des écoles en immersion linguistique, qui célèbrent cette année leurs 30 ans d'existence en Fédération Wallonie-Bruxelles.
+          </p>
+        </div>
+
+        {/* Quiz 1 */}
+        <Checkpoint 
+          id={1}
+          question="Quelle est la situation de l'apprentissage des langues en Wallonie comparée à la Flandre ?"
+          options={[
+            "Le néerlandais est obligatoire en Wallonie, tout comme le français en Flandre.",
+            "L'immersion est très populaire en Flandre, mais marginale en Wallonie.",
+            "Le néerlandais est une option en Wallonie, alors que le français est imposé en Flandre."
+          ]}
+          correctAnswer={2}
+          explanation="Le texte indique que le néerlandais reste une option en Wallonie, tandis que le français est imposé dès le primaire en Flandre."
+        />
+
+        {/* Section 2 */}
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm mb-6">
+          <h3 className="text-2xl font-bold text-slate-800 mb-4">Les écoles pionnières</h3>
+          <p className="mb-4 text-lg">
+            Le 14 février dernier avait lieu dans la commune de Pecq une réunion de directeurs d’écoles qui pratiquent cette pédagogie. La petite commune se situe non loin de la <ScaffoldWord word="frontière linguistique" translation="taalgrens" />, à 17 km de Courtrai.
+          </p>
+          <p className="mb-4 text-lg">
+            La première école à avoir pratiqué l’immersion en Belgique est l’Athénée Léonie de Waha à Liège, il y a <ScaffoldWord word="tout juste" translation="precies / net" /> 30 ans. Elle fut suivie par une école de Mouscron (Hainaut) puis de Frasnes-lez-Anvaing (Hainaut). Aujourd’hui on trouve des écoles en immersion dans toute la Wallonie, et bien sûr dans les 19 communes de la région de Bruxelles.
+          </p>
+          <p className="mb-4 text-lg">
+            Le <ScaffoldWord word="décret" translation="decreet (wet)" /> qui réglemente ce type d'enseignement a été voté en 1997, puis modifié en 2007, en Fédération Wallonie-Bruxelles. Ces dernières années, le nombre d'écoles en immersion n'a <ScaffoldWord word="cessé" translation="gestopt" /> d'augmenter et <ScaffoldWord word="s'élève" translation="bedraagt / loopt op tot" /> aujourd'hui à plus de 200. Il n’existe toutefois pas de chiffres sur le nombre d’élèves suivant ce programme.
+          </p>
+        </div>
+
+        {/* Section 3 */}
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm mb-6">
+          <h3 className="text-2xl font-bold text-slate-800 mb-4">Bain linguistique</h3>
+          <p className="mb-4 text-lg">
+            L’enseignement par immersion peut être organisé <ScaffoldWord word="tant ... que" translation="zowel ... als" /> au niveau du fondamental que du secondaire, et ce dans les trois langues nationales.
+          </p>
+          <p className="mb-4 text-lg">
+            L’idée de l’immersion est de <ScaffoldWord word="plonger" translation="dompelen" /> les élèves, dès le plus jeune âge, dans un bain linguistique grâce à des enseignants "native-speaker" qui donnent cours dans leur <ScaffoldWord word="langue maternelle" translation="moedertaal" />. Ces enseignants peuvent <ScaffoldWord word="dispenser" translation="geven / verschaffen" /> des cours de mathématiques, de sciences, de géographie ou d’histoire. Dans certaines écoles fondamentales, l’apprentissage de la lecture se fait dans la seconde langue mais ce n’est pas souvent le cas.
+          </p>
+        </div>
+
+        {/* Quiz 2 */}
+        <Checkpoint 
+          id={2}
+          question="Qu'est-ce qui caractérise un enseignant en immersion selon le texte ?"
+          options={[
+            "Il doit obligatoirement enseigner la lecture.",
+            "Il doit être un locuteur natif (native-speaker) de la langue enseignée.",
+            "Il doit venir de la région de Bruxelles-Capitale."
+          ]}
+          correctAnswer={1}
+          explanation="Le texte précise que le bain linguistique est assuré grâce à des enseignants 'native-speaker' qui donnent cours dans leur langue maternelle."
+        />
+
+        {/* Section 4 */}
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm mb-6">
+          <h3 className="text-2xl font-bold text-slate-800 mb-4">Vrais problèmes, fausses idées</h3>
+          <p className="mb-4 text-lg">
+            "De plus en plus de parents ont <ScaffoldWord word="pris conscience" translation="zich bewust geworden" /> de l’importance du bilinguisme en Belgique pour trouver du travail et du fait que l’apprentissage d’une seconde langue commence dès le plus jeune âge", a confié Benoît Dremaux, directeur de l’école Communale de Pecq.
+          </p>
+          <p className="mb-4 text-lg">
+            Des problèmes subsistent encore au niveau de l'organisation scolaire. Il est notamment très difficile de trouver un remplaçant lorsqu’un enseignant tombe malade. Il peut aussi y avoir des <ScaffoldWord word="stagiaires" translation="stagiairs" /> néerlandophones mais se pose alors le problème des déplacements et du logement. L’association "Un Toit deux âges" qui propose des logements intergénérationnels par la formation de <ScaffoldWord word="binôme" translation="duo / koppel" /> entre un étudiant et un sénior constitue une <ScaffoldWord word="éventuelle" translation="mogelijke" /> solution. Une formule spéciale "stage" pourrait ainsi être créée selon les besoins.
+          </p>
+          <p className="mb-4 text-lg">
+            Le manque de motivation des enseignants néerlandophones à venir travailler en Wallonie est souvent expliqué par un salaire moins avantageux. <ScaffoldWord word="Or" translation="Echter / Nu blijkt dat" />, il s’avère que la <ScaffoldWord word="rémunération" translation="verloning / salaris" /> est quasi similaire, mais que le nombre d’heures de cours est, lui, inférieur en Fédération Wallonie-Bruxelles.
+          </p>
+          <p className="mb-4 text-lg">
+            Autre problème : il n'existe actuellement aucun <ScaffoldWord word="manuel scolaire" translation="schoolboek" /> spécifique. Les manuels francophones ne sont pas traduits en néerlandais. Les enseignants néerlandophones qui ne comprennent pas le français ont souvent du mal à s'intégrer dans le milieu scolaire, ce qui limite le partage d'expérience avec leurs collègues.
+          </p>
+        </div>
+
+        {/* Quiz 3 */}
+        <Checkpoint 
+          id={3}
+          question="Pourquoi est-il difficile d'attirer des enseignants néerlandophones en Wallonie ?"
+          options={[
+            "Parce que les salaires sont beaucoup plus bas en Wallonie.",
+            "Parce qu'il n'y a pas assez d'écoles.",
+            "À cause de problèmes logistiques (logement, déplacement) et d'intégration (manuels, langue)."
+          ]}
+          correctAnswer={2}
+          explanation="Le texte dément l'idée du salaire (qui est similaire) et pointe plutôt les problèmes de logement, de remplacement, et de manque de matériel adapté (manuels)."
+        />
+
+        {/* Section 5 */}
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm mb-6">
+          <h3 className="text-2xl font-bold text-slate-800 mb-4">La Flandre a raté le train de l’immersion</h3>
+          <p className="mb-4 text-lg">
+            La Flandre <ScaffoldWord word="accuse un grand retard" translation="loopt een grote achterstand op" /> en ce qui concerne l’immersion. Cet enseignement est autorisé depuis le 1er septembre 2014, mais uniquement dans l’enseignement secondaire.
+          </p>
+          <p className="mb-4 text-lg">
+            Seules 25 écoles ont pour l'instant intégré le CLIL (Content and Language Integrated Learning). Plus de 3 100 élèves peuvent suivre un certain nombre de <ScaffoldWord word="matières" translation="vakken" /> telles que l'histoire, l'informatique, l'économie ou la géographie en français, en anglais ou en allemand.
+          </p>
+          <p className="mb-4 text-lg">
+            Pour que l’immersion donne de bons résultats, le directeur de l'école de Pecq <ScaffoldWord word="estime" translation="schat in / meent" /> que les parents doivent idéalement <ScaffoldWord word="faire preuve de" translation="tonen / blijk geven van" /> soutien. Le fait d’envoyer ses enfants dans une école en immersion relève parfois d’un choix politique, mais est surtout motivé par des raisons économiques.
+          </p>
+        </div>
+
+         {/* Footer */}
+         <footer className="mt-12 py-6 border-t border-slate-200 text-center text-slate-500 text-sm">
+          <p>Exercice interactif basé sur l'article "30 ans d’immersion linguistique".</p>
+        </footer>
+
+      </main>
+    </div>
+  );
+};
+
+export default App;

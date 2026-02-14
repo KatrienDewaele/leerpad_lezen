@@ -1,0 +1,10 @@
+{
+  "name": "Seppe Nobels: La cuisine au service de l'humanité",
+  "description": "An interactive learning path for Flemish vocational students (A2+ level) about Chef Seppe Nobels, focusing on hospitality, social innovation, and vocabulary.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation",
+    "display-capture"
+  ]
+}
